@@ -53,10 +53,26 @@ Thin typed client lives in [`src/api/`](./src/api).
 1. Push this repo to GitHub.
 2. In the Amplify console: **New app → Host web app → Connect GitHub**.
 3. Amplify auto-detects the included [`amplify.yml`](./amplify.yml).
-4. Set env var `VITE_API_BASE_URL` in Amplify (or leave empty to use the default).
-5. Build image: **Amazon Linux 2023** with Node 20 (pinned via `.nvmrc` and `nvm use 20`).
+4. Build image: **Amazon Linux 2023** with Node 20 (pinned via `.nvmrc` and `nvm use 20`).
+5. **Leave `VITE_API_BASE_URL` empty** (or unset). The app uses same-origin
+   `/api/*` requests to avoid CORS — see "API rewrites" below.
 
-SPA fallback is handled by [`public/_redirects`](./public/_redirects).
+### API rewrites (required once, in the Amplify Console)
+
+The Andare catalog API doesn't send CORS headers, so we proxy `/api/*` to it.
+
+In **Amplify Console → App settings → Rewrites and redirects**, add a rule
+**above** the SPA fallback:
+
+| Source | Target | Type |
+|---|---|---|
+| `/api/<*>` | `https://r0xkxq09vi.execute-api.us-east-1.amazonaws.com/api/<*>` | `200 (Rewrite)` |
+| `/<*>`     | `/index.html` | `404-200 (Rewrite)` |
+
+Locally, [`vite.config.ts`](./vite.config.ts) already proxies `/api` to the
+upstream during `npm run dev`.
+
+SPA fallback for the built site is handled by [`public/_redirects`](./public/_redirects).
 
 ## Project structure
 
@@ -91,10 +107,8 @@ Dark mode toggled by adding `.dark` to `<html>` — wired through
 
 ## Roadmap
 
-- [x] Project scaffold + Amplify build config
-- [ ] Mega-menu navbar (women/men/kids/use) with category tree
-- [ ] Product grid with filters (gender, category, tipo, estilo, brand)
-- [ ] Search page (semantic `/products/search`)
-- [ ] Product detail page
-- [ ] Floating WhatsApp button
-- [ ] Footer with company info + social
+- [x] v0.1.0 — Scaffold + Amplify build config
+- [x] v0.2.0 — Shell & identity: mega-menu navbar, editorial hero, floating WhatsApp, footer
+- [ ] v0.3.0 — Catalog & filters: `/mujer /hombre /nino /uso` pages + FilterPanel
+- [ ] v0.4.0 — Search: command-palette overlay + `/buscar` page (semantic)
+- [ ] v0.5.0 — Product detail: gallery + WhatsApp deep-link with product context

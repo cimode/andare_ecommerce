@@ -1,7 +1,11 @@
-const DEFAULT_BASE_URL = "https://r0xkxq09vi.execute-api.us-east-1.amazonaws.com";
+// Default to same-origin so that dev (Vite proxy) and production (Amplify
+// rewrite) can both transparently forward `/api/*` to the Andare API without
+// CORS headaches. Set `VITE_API_BASE_URL` to a full URL only when the upstream
+// API has CORS enabled and you want to hit it directly.
+const DEFAULT_BASE_URL = "";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || DEFAULT_BASE_URL;
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? DEFAULT_BASE_URL;
 
 export class ApiError extends Error {
   status: number;

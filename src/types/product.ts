@@ -46,7 +46,9 @@ export interface PaginatedResponse<T> {
 }
 
 export interface TaxonomyEntry {
-  [value: string]: string;
+  slug: string;
+  label: string;
+  [extra: string]: string;
 }
 
 export interface Taxonomy {
